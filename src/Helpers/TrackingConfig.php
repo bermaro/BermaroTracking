@@ -23,7 +23,7 @@ class TrackingConfig
     const PLUGIN = 'BermaroTracking';
 
     /** Plugin-Version, wird zum Neuladen der JS-Datei (Cache) verwendet */
-    const VERSION = '1.0.19';
+    const VERSION = '1.0.20';
 
     /** Alle möglichen Datenformate */
     const FORMATS = ['felixries', 'cfour', 'ga4'];
@@ -332,6 +332,62 @@ class TrackingConfig
             }
         }
         return $keys;
+    }
+
+    /**
+     * Kennung (Pixel-ID, Client-Key) bereinigen: nur Buchstaben, Ziffern, Binde- und Unterstrich.
+     *
+     * @param string $value
+     * @return string
+     */
+    public function cleanServiceId($value)
+    {
+        $value = trim((string)$value);
+        $allowed = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+        $clean = '';
+        $length = strlen($value);
+        for ($i = 0; $i < $length; $i++) {
+            if (strpos($allowed, $value[$i]) !== false) {
+                $clean .= $value[$i];
+            }
+        }
+        return $clean;
+    }
+
+    /**
+     * Pixel-ID des OpenAI-Pixels (ChatGPT-Werbung). Leer = Dienst ist in diesem Shop aus.
+     *
+     * @return string
+     */
+    public function getOpenAiPixelId()
+    {
+        return $this->cleanServiceId($this->getText('services.openaiPixelId', ''));
+    }
+
+    /**
+     * Client-Key der Brevo-Besuchererkennung. Leer = Dienst ist in diesem Shop aus.
+     *
+     * @return string
+     */
+    public function getBrevoClientKey()
+    {
+        return $this->cleanServiceId($this->getText('services.brevoClientKey', ''));
+    }
+
+    /**
+     * Angaben für Services.twig (Dienste, die erst nach der Einwilligung geladen werden).
+     * Beide Kennungen sind öffentlich, sie stehen bei jedem Einsatz sichtbar im Seitencode.
+     *
+     * @return array
+     */
+    public function toServicesArray()
+    {
+        return [
+            'openaiPixelId'    => $this->getOpenAiPixelId(),
+            'openaiConsentKey' => 'marketing.openai',
+            'brevoClientKey'   => $this->getBrevoClientKey(),
+            'brevoConsentKey'  => 'marketing.brevo'
+        ];
     }
 
     /**

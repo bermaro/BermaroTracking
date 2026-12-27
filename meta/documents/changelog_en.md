@@ -1,5 +1,10 @@
 # Release notes BERMARO Tracking
 
+## 1.0.20 (2026-12-27)
+
+- New optional cookie bar design (bottom on phones, bottom left on desktops, equal buttons). Off by default.
+- OpenAI pixel and Brevo tracker are loaded by the plugin only after consent (`marketing.openai`, `marketing.brevo`). Active only if the pixel ID or client key is entered in the settings.
+
 ## 1.0.19 (2026-10-28)
 
 - cfour format (pelletgrill.rocks, B2B): the "orderConfirmation" event now contains the billing e-mail address (guest orders too) as `customerEmail` and `orderData[0].customerEmail` for Google Ads enhanced conversions.

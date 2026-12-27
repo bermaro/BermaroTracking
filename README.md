@@ -58,6 +58,9 @@ Test-Sets (Kopien, nicht live; „Sicherung“ = Kopie des Live-Sets vom 29.09.2
 | Google Analytics: Schlüssel / Gruppe | `googleanalytics` / Statistik | `gtmGoogleAnalytics` / Statistik | `gtmGoogleAnalytics` / Statistik (Eintrag gibt es im Live-Shop bereits) |
 | Google Ads: Schlüssel / Gruppe | `googleads` / Marketing | `gtmGoogleAds` / Statistik | `gtmGoogleAds` / Statistik |
 | Bing: Schlüssel / Gruppe | `bingads` / Statistik | Eintrag **aus** | Eintrag **aus** |
+| Cookie-Banner im neuen Design (ab 1.0.20) | **an** | **an** | **an** |
+| OpenAI-Pixel-ID (ab 1.0.20) | eingetragen (Eintrag `openai` / Marketing) | leer | leer |
+| Brevo-Client-Key (ab 1.0.20) | eingetragen (Eintrag `brevo` / Marketing) | eingetragen | leer |
 
 ⚠️ **GA4-Format NIE auf lackier-bedarf.info einschalten.** Shoplytics erzeugt dort seinen eigenen GA4-dataLayer und baut daraus die Conversion „purchase PROFIT“. Ein zusätzliches `purchase`-Ereignis würde Daten doppelt zählen (Auskunft Marco Sittner, Shoplytics, 22.10.2026). Das Plugin schaltet GA4 sicherheitshalber automatisch ab, sobald Shoplytics auf der Seite erkannt wird.
 

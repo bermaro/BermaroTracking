@@ -344,6 +344,35 @@
                     }
                 }
             }
+        },
+        "Config.tabServices": {
+            "label": "Config.tabServices",
+            "formFields": {
+                "banner.newDesign": {
+                    "type": "checkBox",
+                    "required": false,
+                    "label": "Config.bannerNewDesignLabel",
+                    "options": {
+                        "defaultValue": "false"
+                    }
+                },
+                "services.openaiPixelId": {
+                    "type": "inputText",
+                    "required": false,
+                    "label": "Config.servicesOpenaiPixelIdLabel",
+                    "options": {
+                        "defaultValue": ""
+                    }
+                },
+                "services.brevoClientKey": {
+                    "type": "inputText",
+                    "required": false,
+                    "label": "Config.servicesBrevoClientKeyLabel",
+                    "options": {
+                        "defaultValue": ""
+                    }
+                }
+            }
         }
     }
 }

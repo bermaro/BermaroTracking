@@ -75,7 +75,8 @@ class BermaroTrackingServiceProvider extends ServiceProvider
     }
 
     /**
-     * Cookie-Banner-Einträge für Google Analytics, Google Ads und Microsoft Advertising (Bing).
+     * Cookie-Banner-Einträge für Google Analytics, Google Ads, Microsoft Advertising (Bing)
+     * sowie – falls eingetragen – OpenAI und Brevo.
      *
      * @param TrackingConfig $trackingConfig
      */
@@ -126,6 +127,33 @@ class BermaroTrackingServiceProvider extends ServiceProvider
                     'lifespan'    => 'BermaroTracking::Consent.' . $type . 'Lifespan',
                     'policyUrl'   => 'BermaroTracking::Consent.' . $type . 'PolicyUrl',
                     'group'       => $group,
+                    'necessary'   => false,
+                    'isOptOut'    => false,
+                    'position'    => $service['position'],
+                    'cookieNames' => $service['cookieNames']
+                ]
+            );
+        }
+
+        // Dienste, die nur mit eingetragener Kennung aktiv sind (siehe Services.twig)
+        $optionalServices = [];
+        if (strlen($trackingConfig->getOpenAiPixelId())) {
+            $optionalServices['openai'] = ['position' => 440, 'cookieNames' => ['__oppref', '__obref']];
+        }
+        if (strlen($trackingConfig->getBrevoClientKey())) {
+            $optionalServices['brevo'] = ['position' => 450, 'cookieNames' => ['sib_cuid']];
+        }
+
+        foreach ($optionalServices as $key => $service) {
+            $consentRepository->registerConsent(
+                $key,
+                'BermaroTracking::Consent.' . $key . 'Label',
+                [
+                    'description' => 'BermaroTracking::Consent.' . $key . 'Description',
+                    'provider'    => 'BermaroTracking::Consent.' . $key . 'Provider',
+                    'lifespan'    => 'BermaroTracking::Consent.' . $key . 'Lifespan',
+                    'policyUrl'   => 'BermaroTracking::Consent.' . $key . 'PolicyUrl',
+                    'group'       => 'marketing',
                     'necessary'   => false,
                     'isOptOut'    => false,
                     'position'    => $service['position'],

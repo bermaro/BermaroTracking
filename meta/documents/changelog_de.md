@@ -1,5 +1,11 @@
 # Versionshinweise BERMARO Tracking
 
+## 1.0.20 (27.12.2026)
+
+- Neues Design für das Cookie-Banner ("Variante A", Freigabe Bernd 27.12.2026): Handy unten in voller Breite, Computer unten links, "Ja" und "Nein" gleich groß und gleich gefärbt. Ein- und ausschaltbar über die Einstellung "Cookie-Banner im neuen Design anzeigen" (Standard: aus). Die Texte stehen weiterhin unter Shop » Mehrsprachigkeit.
+- OpenAI-Pixel (ChatGPT-Werbung) und Brevo-Besuchererkennung werden vom Plugin geladen, und zwar erst nach der Zustimmung im Cookie-Banner. Beide haben dort eigene Einträge in der Gruppe Marketing (`marketing.openai`, `marketing.brevo`). Vorher starteten beide ohne Abfrage. Aktiv nur, wenn die Pixel-ID bzw. der Client-Key in den Einstellungen eingetragen ist.
+- WICHTIG: Das alte OpenAI-Skript im ShopBuilder-Kopfbereich und die Container-Verknüpfung des Brevo-Plugins müssen entfernt sein, sonst laden die Dienste weiterhin ohne Zustimmung.
+
 ## 1.0.19 (28.10.2026)
 
 - cfour-Format (pelletgrill.rocks, B2B): Das Ereignis "orderConfirmation" enthält jetzt die E-Mail-Adresse aus der Rechnungsadresse (auch bei Gastbestellungen) – als `customerEmail` direkt im Push und als `orderData[0].customerEmail`. Damit kann der Google-Ads-Kauf-Tag "Erweiterte Conversions" für fast alle Käufe nutzen (vorher nur ca. 7 %, Bitte Stefan Kaltenecker 28.10.2026).

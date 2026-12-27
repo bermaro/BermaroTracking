@@ -1,0 +1,127 @@
+{# BERMARO Tracking: OpenAI-Pixel (ChatGPT-Werbung) und Brevo-Besuchererkennung (seit Version 1.0.20)
+
+   Beide Dienste werden ERST geladen, wenn der Besucher im Cookie-Banner zugestimmt hat.
+   Vorher wird keine Verbindung zu OpenAI oder Brevo aufgebaut und kein Cookie gesetzt.
+   WICHTIG: Dieselben Skripte dürfen nicht zusätzlich an anderer Stelle eingebunden sein
+   (ShopBuilder-Codefeld im Kopfbereich bzw. Container-Verknüpfung des Brevo-Plugins).
+   Das Merkmal data-bermaro-head="v2" hält das Skript im <head> (siehe Head.twig). #}
+<script data-bermaro-head="v2">
+    (function (window, document) {
+        "use strict";
+
+        var services = {{ servicesJson | raw }};
+        if (!services || window.BermaroTrackingServicesStarted) {
+            return;
+        }
+        window.BermaroTrackingServicesStarted = true;
+
+        var openAiLoaded = false;
+        var brevoLoaded = false;
+
+        /* Einwilligung aus dem plentyShop-Cookie lesen (im <head> gibt es den ConsentManager noch nicht) */
+        function consentedByCookie(group, service) {
+            try {
+                var parts = document.cookie ? document.cookie.split(";") : [];
+                for (var i = 0; i < parts.length; i++) {
+                    var part = parts[i].replace(/^\s+/, "");
+                    if (part.indexOf("plenty-shop-cookie=") === 0) {
+                        var data = JSON.parse(decodeURIComponent(part.substring("plenty-shop-cookie=".length)));
+                        return !!(data && data[group] && data[group][service] === true);
+                    }
+                }
+            } catch (error) {
+                // Cookie nicht lesbar: dann gilt "nicht zugestimmt"
+            }
+            return false;
+        }
+
+        /* Hat der Besucher diesem Dienst zugestimmt? Ohne Antwort immer "nein". */
+        function isAllowed(key) {
+            var cm = window.ConsentManager;
+            if (cm && typeof cm.isConsented === "function" && typeof cm.hasResponse === "function") {
+                return !!(cm.hasResponse() && cm.isConsented(key));
+            }
+            var parts = key.split(".");
+            return consentedByCookie(parts[0], parts[1]);
+        }
+
+        function addScript(src, id) {
+            var script = document.createElement("script");
+            script.async = true;
+            script.src = src;
+            if (id) {
+                script.id = id;
+            }
+            var first = document.getElementsByTagName("script")[0];
+            first.parentNode.insertBefore(script, first);
+        }
+
+        /* OpenAI-Pixel: Der Kauf selbst wird weiterhin vom Tag Manager gemeldet ("order_created") */
+        function loadOpenAi() {
+            if (openAiLoaded) {
+                window.oaiq("consent", true);
+                return;
+            }
+            if (window.oaiq) {
+                return;
+            }
+            openAiLoaded = true;
+            var queue = function () {
+                queue.q.push(arguments);
+            };
+            queue.q = [];
+            window.oaiq = queue;
+            addScript("https://bzrcdn.openai.com/sdk/oaiq.min.js", "");
+            // Falls der Besucher früher widerrufen hat, hat sich das Pixel das gemerkt: Zustimmung zuerst melden
+            window.oaiq("consent", true);
+            window.oaiq("init", { pixelId: services.openaiPixelId });
+        }
+
+        /* Brevo-Besuchererkennung (gleicher Aufbau wie im Brevo-Plugin) */
+        function loadBrevo() {
+            if (brevoLoaded || window.sib) {
+                return;
+            }
+            brevoLoaded = true;
+            window.sib = { equeue: [], client_key: services.brevoClientKey };
+            window.sib.email_id = "";
+            window.sendinblue = {};
+            ["track", "identify", "trackLink", "page"].forEach(function (name) {
+                window.sendinblue[name] = function () {
+                    var args = Array.prototype.slice.call(arguments);
+                    (window.sib[name] || function () {
+                        var entry = {};
+                        entry[name] = args;
+                        window.sib.equeue.push(entry);
+                    })(args[0], args[1], args[2]);
+                };
+            });
+            addScript("https://sibautomation.com/sa.js?key=" + encodeURIComponent(services.brevoClientKey), "sendinblue-js");
+            window.sendinblue.page();
+        }
+
+        /* Aktuelle Auswahl anwenden */
+        function apply() {
+            try {
+                if (services.openaiPixelId) {
+                    if (isAllowed(services.openaiConsentKey)) {
+                        loadOpenAi();
+                    } else if (openAiLoaded) {
+                        // Einwilligung widerrufen: Das Pixel löscht seine Cookies und sendet nichts mehr
+                        window.oaiq("consent", false);
+                    }
+                }
+                if (services.brevoClientKey && isAllowed(services.brevoConsentKey)) {
+                    loadBrevo();
+                }
+            } catch (error) {
+                // Fehler dürfen den Shop nie stören
+            }
+        }
+
+        document.addEventListener("consent-change", function () {
+            window.setTimeout(apply, 100);
+        });
+        apply();
+    })(window, document);
+</script>
