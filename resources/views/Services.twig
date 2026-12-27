@@ -3,7 +3,8 @@
    Beide Dienste werden ERST geladen, wenn der Besucher im Cookie-Banner zugestimmt hat.
    Vorher wird keine Verbindung zu OpenAI oder Brevo aufgebaut und kein Cookie gesetzt.
    WICHTIG: Dieselben Skripte dürfen nicht zusätzlich an anderer Stelle eingebunden sein
-   (ShopBuilder-Codefeld im Kopfbereich). Die Ausgabe des Brevo-Plugins ersetzt BrevoErsatz.twig.
+   (ShopBuilder-Codefeld im Kopfbereich). Das eigene Skript des Brevo-Plugins hält
+   blockBrevoPlugin() auf, denn das Brevo-Plugin fragt nicht nach der Zustimmung.
    Das Merkmal data-bermaro-head="v2" hält das Skript im <head> (siehe Head.twig). #}
 <script data-bermaro-head="v2">
     (function (window, document) {
@@ -17,6 +18,7 @@
 
         var openAiLoaded = false;
         var brevoLoaded = false;
+        var brevoOwnWrite = false;
 
         /* Einwilligung aus dem plentyShop-Cookie lesen (im <head> gibt es den ConsentManager noch nicht) */
         function consentedByCookie(group, service) {
@@ -77,13 +79,48 @@
             window.oaiq("init", { pixelId: services.openaiPixelId });
         }
 
+        /* Das Brevo-Plugin schreibt sein Skript fest in jede Seite und würde ohne Zustimmung laden.
+           Es beginnt mit "window.sib = ...". Genau diese Zuweisung wird hier angehalten, bevor eine
+           Verbindung zu Brevo entsteht. Die Brevo-Datei sa.js selbst (externes Skript) darf weiter schreiben. */
+        function blockBrevoPlugin() {
+            var message = "BERMARO Tracking: Brevo wartet auf die Zustimmung";
+            var value;
+            // Den absichtlichen Abbruch nicht als Fehler in der Browser-Konsole anzeigen
+            window.addEventListener("error", function (event) {
+                if (event.message && event.message.indexOf(message) !== -1) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                }
+            }, true);
+            Object.defineProperty(window, "sib", {
+                configurable: true,
+                get: function () {
+                    return value;
+                },
+                set: function (newValue) {
+                    var script = document.currentScript;
+                    if (!brevoOwnWrite && script && !script.src) {
+                        throw new Error(message);
+                    }
+                    value = newValue;
+                }
+            });
+            // Platzhalter, damit Aufrufe anderer Skripte ohne Zustimmung einfach nichts tun
+            window.sendinblue = {};
+            ["track", "identify", "trackLink", "page"].forEach(function (name) {
+                window.sendinblue[name] = function () {};
+            });
+        }
+
         /* Brevo-Besuchererkennung (gleicher Aufbau wie im Brevo-Plugin) */
         function loadBrevo() {
             if (brevoLoaded || window.sib) {
                 return;
             }
             brevoLoaded = true;
+            brevoOwnWrite = true;
             window.sib = { equeue: [], client_key: services.brevoClientKey };
+            brevoOwnWrite = false;
             window.sib.email_id = "";
             window.sendinblue = {};
             ["track", "identify", "trackLink", "page"].forEach(function (name) {
@@ -119,6 +156,9 @@
             }
         }
 
+        if (services.brevoClientKey) {
+            blockBrevoPlugin();
+        }
         document.addEventListener("consent-change", function () {
             window.setTimeout(apply, 100);
         });

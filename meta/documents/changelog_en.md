@@ -1,5 +1,9 @@
 # Release notes BERMARO Tracking
 
+## 1.0.21 (2026-12-27)
+
+- The inline script of the Brevo plugin is now stopped in the browser until consent is given. The template override from 1.0.20 had no effect and was removed.
+
 ## 1.0.20 (2026-12-27)
 
 - New optional cookie bar design (bottom on phones, bottom left on desktops, equal buttons). Off by default.

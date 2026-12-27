@@ -1,10 +1,14 @@
 # Versionshinweise BERMARO Tracking
 
+## 1.0.21 (27.12.2026)
+
+- Brevo: Das Skript des Brevo-Plugins wird jetzt direkt im Browser angehalten (Services.twig), sobald der Client-Key eingetragen ist. Das in 1.0.20 vorgesehene Ersetzen der Brevo-Vorlage hat im Live-Shop nicht gewirkt und ist entfernt. Ohne Zustimmung entsteht keine Verbindung zu Brevo.
+
 ## 1.0.20 (27.12.2026)
 
 - Neues Design für das Cookie-Banner ("Variante A", Freigabe Bernd 27.12.2026): Handy unten in voller Breite, Computer unten links, "Ja" und "Nein" gleich groß und gleich gefärbt. Ein- und ausschaltbar über die Einstellung "Cookie-Banner im neuen Design anzeigen" (Standard: aus). Die Texte stehen weiterhin unter Shop » Mehrsprachigkeit.
 - OpenAI-Pixel (ChatGPT-Werbung) und Brevo-Besuchererkennung werden vom Plugin geladen, und zwar erst nach der Zustimmung im Cookie-Banner. Beide haben dort eigene Einträge in der Gruppe Marketing (`marketing.openai`, `marketing.brevo`). Vorher starteten beide ohne Abfrage. Aktiv nur, wenn die Pixel-ID bzw. der Client-Key in den Einstellungen eingetragen ist.
-- WICHTIG: Das alte OpenAI-Skript im ShopBuilder-Kopfbereich muss entfernt sein, sonst lädt es weiterhin ohne Zustimmung. Die Ausgabe des Brevo-Plugins (Vorlage `Sendinblue::Scripts.marketingAutomationScript`) schaltet dieses Plugin selbst ab, sobald der Client-Key eingetragen ist. Die E-Mail-Adresse angemeldeter Kunden wird dabei nicht mehr an die Besuchererkennung übergeben.
+- WICHTIG: Das alte OpenAI-Skript im ShopBuilder-Kopfbereich muss entfernt sein, sonst lädt es weiterhin ohne Zustimmung. Die E-Mail-Adresse angemeldeter Kunden wird dabei nicht mehr an die Besuchererkennung übergeben.
 
 ## 1.0.19 (28.10.2026)
 
