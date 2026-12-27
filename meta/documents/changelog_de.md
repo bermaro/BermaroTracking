@@ -1,5 +1,9 @@
 # Versionshinweise BERMARO Tracking
 
+## 1.0.22 (27.12.2026)
+
+- Cookie-Banner liegt auf dem Handy jetzt über der Trustami-Bewertungsleiste (z-index 100030), die vorher den unteren Rand der Knöpfe verdeckte.
+
 ## 1.0.21 (27.12.2026)
 
 - Brevo: Das Skript des Brevo-Plugins wird jetzt direkt im Browser angehalten (Services.twig), sobald der Client-Key eingetragen ist. Das in 1.0.20 vorgesehene Ersetzen der Brevo-Vorlage hat im Live-Shop nicht gewirkt und ist entfernt. Ohne Zustimmung entsteht keine Verbindung zu Brevo.

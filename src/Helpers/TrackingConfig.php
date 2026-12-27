@@ -23,7 +23,7 @@ class TrackingConfig
     const PLUGIN = 'BermaroTracking';
 
     /** Plugin-Version, wird zum Neuladen der JS-Datei (Cache) verwendet */
-    const VERSION = '1.0.21';
+    const VERSION = '1.0.22';
 
     /** Alle möglichen Datenformate */
     const FORMATS = ['felixries', 'cfour', 'ga4'];
