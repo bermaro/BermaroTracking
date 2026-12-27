@@ -6,9 +6,9 @@ use BermaroTracking\Helpers\TrackingConfig;
 use Plenty\Modules\Frontend\Session\Storage\Contracts\FrontendSessionStorageFactoryContract;
 use Plenty\Modules\Order\Events\OrderCreated;
 use Plenty\Modules\Webshop\Consent\Contracts\ConsentRepositoryContract;
+use Plenty\Modules\Webshop\Template\Providers\TemplateServiceProvider;
 use Plenty\Plugin\Events\Dispatcher;
 use Plenty\Plugin\Log\Loggable;
-use Plenty\Plugin\ServiceProvider;
 
 /**
  * Start-Klasse des Plugins.
@@ -22,7 +22,7 @@ use Plenty\Plugin\ServiceProvider;
  *    So wird der Kauf nur auf der Bestellbestätigung direkt nach dem Bestellen gemeldet –
  *    nicht noch einmal, wenn der Kunde später den Link aus der Bestellmail öffnet.
  */
-class BermaroTrackingServiceProvider extends ServiceProvider
+class BermaroTrackingServiceProvider extends TemplateServiceProvider
 {
     use Loggable;
 
@@ -53,6 +53,12 @@ class BermaroTrackingServiceProvider extends ServiceProvider
             }
 
             $this->registerConsents($trackingConfig);
+
+            // Brevo-Besuchererkennung: Ausgabe des Brevo-Plugins abschalten, sie läuft über Services.twig
+            // (erst nach Zustimmung). Ohne eingetragenen Client-Key bleibt das Brevo-Plugin unverändert.
+            if ($trackingConfig->isActive() && strlen($trackingConfig->getBrevoClientKey())) {
+                $this->overrideTemplate('Sendinblue::Scripts.marketingAutomationScript', 'BermaroTracking::BrevoErsatz');
+            }
         } catch (\Throwable $exception) {
             $this->getLogger(__METHOD__)->error('BermaroTracking::Log.bootError', ['message' => $exception->getMessage()]);
         }
